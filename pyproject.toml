@@ -1,0 +1,20 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "tasks-mcp"
+version = "1.0.0"
+description = "Local MCP server that manages tasks as files"
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = ["mcp>=1.2,<2", "pydantic>=2"]
+
+[project.optional-dependencies]
+dev = ["pytest"]
+
+[project.scripts]
+tasks-mcp = "tasks_mcp.__main__:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
