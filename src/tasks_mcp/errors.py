@@ -22,6 +22,6 @@ def run(action: Callable[[], object]) -> dict:
         return _fail("NOT_FOUND", str(e), "Call list_tasks to see existing ids.")
     except ValidationError as e:
         return _fail("INVALID_INPUT", str(e), "Use a 1-200 char title and a YYYY-MM-DD date.")
-    except (OSError, ValueError) as e:
+    except Exception as e:
         log.exception("tool failed")
         return _fail("STORAGE_ERROR", str(e), "Check the files in the TASKS folder.")

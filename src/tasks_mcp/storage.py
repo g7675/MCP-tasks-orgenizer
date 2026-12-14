@@ -11,6 +11,10 @@ log = logging.getLogger(__name__)
 FILE_NAME = re.compile(r"task-(\d+)\.json")
 
 
+class CorruptedTask(Exception):
+    pass
+
+
 class TaskStorage(Protocol):
     def all(self) -> list[Task]: ...
     def get(self, task_id: int) -> Task: ...
@@ -32,14 +36,17 @@ class FileStorage:
         return self.root / f"task-{int(task_id):03d}.json"
 
     def _read(self, path: Path) -> Task:
-        return Task.model_validate_json(path.read_text(encoding="utf-8"))
+        try:
+            return Task.model_validate_json(path.read_text(encoding="utf-8"))
+        except ValueError as e:
+            raise CorruptedTask(f"{path.name} is damaged") from e
 
     def all(self) -> list[Task]:
         tasks = []
         for path in self.root.glob("task-*.json"):
             try:
                 tasks.append(self._read(path))
-            except (OSError, ValueError):
+            except (OSError, CorruptedTask):
                 log.warning("skipping unreadable file %s", path.name)
         return tasks
 

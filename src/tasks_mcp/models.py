@@ -9,7 +9,7 @@ Priority = Literal["low", "medium", "high"]
 
 
 class Task(BaseModel):
-    model_config = ConfigDict(validate_assignment=True)
+    model_config = ConfigDict(validate_assignment=True, str_strip_whitespace=True)
 
     id: int
     title: str = Field(min_length=1, max_length=200)
@@ -22,5 +22,6 @@ class Task(BaseModel):
     @classmethod
     def valid_date(cls, value: str) -> str:
         if value:
-            date.fromisoformat(value)
+            if date.fromisoformat(value).isoformat() != value:
+                raise ValueError("use YYYY-MM-DD")
         return value
